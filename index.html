@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master AI — Step-by-Step Subject Mastery &amp; Exam Companion</title>
+  <meta name="description" content="Master AI is an adaptive AI learning and exam-preparation companion built with Jetpack Compose, Firebase, and Gemini — featuring prerequisite roadmaps, 7 teaching modes, SM-2 spaced repetition, progressive quizzes, and Multimodal Studio." />
+  <link rel="icon" type="image/jpeg" href="app/src/main/res/drawable/master_ai_icon_1795940839271.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Light Theme — Warm Cream & Forest Green Scholarly Palette */
+      --bg: #FAF6EE;
+      --surface: #FDFBF7;
+      --surface-variant: #F3EDE0;
+      --surface-high: #E9E0CE;
+      --primary: #1B4D3E;
+      --primary-dark: #12372C;
+      --on-primary: #FDFBF7;
+      --primary-container: #D8EAE2;
+      --on-primary-container: #0E2F24;
+      --secondary: #C87D32;
+      --secondary-container: #F7E5CE;
+      --on-secondary-container: #4B2B08;
+      --tertiary: #B84A39;
+      --tertiary-container: #F9DCD7;
+      --on-tertiary-container: #4D160E;
+      --ink: #1C2420;
+      --muted: #526058;
+      --outline: #D5CCB8;
+      --outline-subtle: #E6DFCF;
+      --shadow: 0 12px 32px rgba(27, 77, 62, 0.08);
+      --shadow-sm: 0 4px 14px rgba(28, 36, 32, 0.06);
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-xl: 28px;
+    }
+
+    html[data-theme="dark"] {
+      /* Dark Theme — Deep Pine Charcoal Study Palette */
+      --bg: #111815;
+      --surface: #18221D;
+      --surface-variant: #202D27;
+      --surface-high: #2A3932;
+      --primary: #7BC8A4;
+      --primary-dark: #5EB58C;
+      --on-primary: #0B2E20;
+      --primary-container: #1E4435;
+      --on-primary-container: #CDEEE0;
+      --secondary: #E9A962;
+      --secondary-container: #4B3212;
+      --on-secondary-container: #FCE4C5;
+      --tertiary: #E88677;
+      --tertiary-container: #541F17;
+      --on-tertiary-container: #FBDCD7;
+      --ink: #F2EDE2;
+      --muted: #B0BDB5;
+      --outline: #394941;
+      --outline-subtle: #2A3932;
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, h4, .font-serif {
+      font-family: "Fraunces", Georgia, serif;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .font-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--outline-subtle);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 72px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--outline);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-name {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--outline);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 999px;
+      background: var(--surface-variant);
+      color: var(--ink);
+      border: 1px solid var(--outline);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--primary);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 64px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.25rem, 4.4vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 span {
+      color: var(--primary);
+    }
+
+    .hero-lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 56ch;
+      margin: 0 0 26px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .quote-highlight {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-left: 4px solid var(--secondary);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+      max-width: 540px;
+    }
+
+    .quote-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .quote-text {
+      margin: 0;
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 0.98rem;
+      color: var(--ink);
+    }
+
+    /* Hero Preview Card */
+    .workspace-preview {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-variant);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--outline-subtle);
+    }
+
+    .mode-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-switch button.active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .streak-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+    }
+
+    .preview-card-title {
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+
+    .preview-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-high);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 0.35s ease;
+    }
+
+    .topic-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-variant);
+      border: 1px solid var(--outline-subtle);
+      font-size: 0.88rem;
+    }
+
+    .topic-row strong {
+      display: block;
+      font-weight: 600;
+    }
+
+    .topic-row small {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .state-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .state-mastered { background: #1B6B4A22; color: #1B6B4A; border: 1px solid #1B6B4A44; }
+    .state-provisional { background: #2E8B6722; color: #2E8B67; border: 1px solid #2E8B6744; }
+    .state-practising { background: #2D6A8F22; color: #2D6A8F; border: 1px solid #2D6A8F44; }
+    .state-revision { background: #C87D3222; color: #C87D32; border: 1px solid #C87D3244; }
+    html[data-theme="dark"] .state-mastered { color: #7BC8A4; border-color: #7BC8A444; }
+    html[data-theme="dark"] .state-provisional { color: #8DD7B5; border-color: #8DD7B544; }
+    html[data-theme="dark"] .state-practising { color: #7CC0E8; border-color: #7CC0E844; }
+    html[data-theme="dark"] .state-revision { color: #E9A962; border-color: #E9A96244; }
+
+    /* Sections */
+    section {
+      padding: 64px 0;
+    }
+
+    .section-alt {
+      background: var(--surface-variant);
+      border-top: 1px solid var(--outline-subtle);
+      border-bottom: 1px solid var(--outline-subtle);
+    }
+
+    .section-head {
+      max-width: 680px;
+      margin-bottom: 36px;
+    }
+
+    .section-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      margin-bottom: 10px;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    /* Stats Bar */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 40px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .stat-value {
+      font-family: "Fraunces", Georgia, serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Cast Grid */
+    .cast-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .cast-card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cast-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--primary);
+    }
+
+    .cast-avatar {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      object-fit: cover;
+      background: var(--surface-high);
+    }
+
+    .cast-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .cast-role {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .cast-name {
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cast-intro {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Teaching Modes */
+    .modes-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-content: flex-start;
+    }
+
+    .mode-pill {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill:hover {
+      border-color: var(--primary);
+    }
+
+    .mode-pill.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .mode-detail-card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .mode-detail-card h3 {
+      font-size: 1.4rem;
+    }
+
+    .mode-example {
+      background: var(--surface-variant);
+      border-left: 3px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    /* Skill Catalog */
+    .catalog-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .search-input {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.9rem;
+      min-width: 240px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .skill-cat {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .skill-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .skill-desc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Exam Presets & Mastery Engine */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel h3 {
+      font-size: 1.35rem;
+      margin-bottom: 12px;
+    }
+
+    .exam-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .exam-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-variant);
+      border: 1px solid var(--outline-subtle);
+    }
+
+    .exam-item strong {
+      display: block;
+      font-size: 0.94rem;
+    }
+
+    .exam-item span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .exam-meta {
+      text-align: right;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .rule-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rule-list li {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-variant);
+      border: 1px solid var(--outline-subtle);
+      font-size: 0.9rem;
+    }
+
+    .rule-list li strong {
+      color: var(--primary);
+    }
+
+    /* Studio & Architecture */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .studio-card {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .model-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    .tech-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .tech-chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      color: var(--ink);
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0;
+      border-top: 1px solid var(--outline-subtle);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary);
+    }
+
+    @media (max-width: 980px) {
+      .hero-grid,
+      .modes-wrapper,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      .cast-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .studio-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .cast-grid,
+      .stats-strip {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 36px 0 44px;
+      }
+      section {
+        padding: 46px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <img src="app/src/main/res/drawable/master_ai_icon_1795940839271.jpg" alt="Master AI app icon" />
+        <div class="brand-text">
+          <span class="brand-name">Master AI</span>
+          <span class="brand-tag">Android + Gemini</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#cast">AI Cast</a>
+        <a href="#modes">Teaching Modes</a>
+        <a href="#skills">20+ Skills</a>
+        <a href="#exams">Exam Arena</a>
+        <a href="#studio">Studio &amp; Stack</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark and light study theme" title="Switch Light / Pine Night theme">
+          🌙
+        </button>
+        <a class="btn btn-primary" href="https://github.com/RitaDev-7/Master-AI" target="_blank" rel="noopener noreferrer">
+          GitHub Repo
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">REMIX MASTER AI &bull; JETPACK COMPOSE + FIREBASE + GEMINI</div>
+            <h1>Master any craft. <span>Crack any exam</span> — step by step.</h1>
+            <p class="hero-lead">
+              Master AI transforms any subject, skill, or competitive exam into a prerequisite-ordered learning roadmap. Study with an adaptive AI tutor across 7 teaching modes, verify understanding through no-spoiler progressive quizzes, and lock in long-term retention with SM-2 spaced repetition.
+            </p>
+            <div class="hero-cta">
+              <a class="btn btn-primary" href="#skills">Explore Skill Catalog</a>
+              <a class="btn btn-outline" href="public/assets/aistudio/MASTER_AI_Product_Architecture_and_Roadmap_d16e8693.pdf" target="_blank" rel="noopener noreferrer">
+                Product Architecture PDF
+              </a>
+            </div>
+            <div class="quote-highlight">
+              <div class="quote-label">Deep Focus</div>
+              <p class="quote-text">&ldquo;Success is achieved when you give the greatest possible attention to your work.&rdquo;</p>
+            </div>
+          </div>
+
+          <div class="workspace-preview" aria-label="Interactive Master AI workspace preview">
+            <div class="preview-header">
+              <div class="mode-switch" role="tablist" aria-label="Journey mode preview">
+                <button type="button" class="active" data-preview="mastery">Mastery Path</button>
+                <button type="button" data-preview="exam">Exam Mode</button>
+              </div>
+              <span class="streak-pill" id="previewStreak">14-Day Streak 🔥</span>
+            </div>
+
+            <h3 class="preview-card-title" id="previewTitle">Kotlin &amp; Android Mastery Path</h3>
+            <p class="preview-sub" id="previewSubtitle">Prerequisite-ordered chapters &bull; Socratic + Deep-Learning Tutor</p>
+
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="previewProgress" style="width: 72%;"></div>
+            </div>
+
+            <div class="topic-steps" id="previewTopics">
+              <!-- Populated by script -->
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-card">
+            <div class="stat-value">4</div>
+            <div class="stat-label">Specialized AI Characters guiding lessons, quizzes, analysis &amp; focus</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">7</div>
+            <div class="stat-label">Adaptive Teaching Modes from Beginner to Socratic &amp; Exam</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">20</div>
+            <div class="stat-label">Curated multi-stage Skill Templates with daily practice routines</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">6</div>
+            <div class="stat-label">Evidence-backed Mastery States driven by SM-2 retention curves</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Character Cast -->
+    <section id="cast" class="section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Your Learning Squad</div>
+          <h2>Four distinct AI specialists working in sync</h2>
+          <p>Every session pairs you with a purpose-built persona from <code>CharacterCast</code>—from first-principles lessons to distraction-free focus locks.</p>
+        </div>
+
+        <div class="cast-grid">
+          <article class="cast-card">
+            <img class="cast-avatar" src="src/assets/images/char_mentor_sol_1796719467670.jpg" alt="Sage Sol — Encouraging Mentor" loading="lazy" />
+            <div class="cast-body">
+              <span class="cast-role">Encouraging Mentor</span>
+              <h3 class="cast-name">🦉 Sage Sol</h3>
+              <p class="cast-intro">Breaks down one concept at a time with first-principles clarity and hand-picked YouTube video angles.</p>
+            </div>
+          </article>
+
+          <article class="cast-card">
+            <img class="cast-avatar" src="src/assets/images/char_quiz_pip_1796719469368.jpg" alt="Pip Spark — Playful Quiz Master" loading="lazy" />
+            <div class="cast-body">
+              <span class="cast-role">Playful Quiz Master</span>
+              <h3 class="cast-name">🦊 Pip Spark</h3>
+              <p class="cast-intro">Runs no-spoiler progressive quizzes (5 &rarr; 7 &rarr; 10 &rarr; 12+), mixed tests, and 25-question mastery finals.</p>
+            </div>
+          </article>
+
+          <article class="cast-card">
+            <img class="cast-avatar" src="src/assets/images/char_analyst_nova_1796719469206.jpg" alt="Nova Lens — Detail-Oriented Analyst" loading="lazy" />
+            <div class="cast-body">
+              <span class="cast-role">Detail-Oriented Analyst</span>
+              <h3 class="cast-name">🐱 Nova Lens</h3>
+              <p class="cast-intro">Compares every attempt against your history, flags recurring misconceptions, and maps targeted drills.</p>
+            </div>
+          </article>
+
+          <article class="cast-card">
+            <img class="cast-avatar" src="src/assets/images/char_warden_kael_1796719469464.jpg" alt="Kael Shield — Focus Warden" loading="lazy" />
+            <div class="cast-body">
+              <span class="cast-role">Focus Warden</span>
+              <h3 class="cast-name">🛡️ Kael Shield</h3>
+              <p class="cast-intro">Guards study and quiz focus blocks with Android screen pinning, distraction logging, and streak protection.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Teaching Modes -->
+    <section id="modes">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Adaptive Pedagogy</div>
+          <h2>7 Teaching Modes tailored to how you learn right now</h2>
+          <p>Switch teaching styles anytime inside the workspace—whether you are starting from zero or drilling unfamiliar edge cases.</p>
+        </div>
+
+        <div class="modes-wrapper">
+          <div class="mode-pills" id="teachingModePills" role="tablist" aria-label="Teaching Modes">
+            <!-- Populated by script -->
+          </div>
+          <div class="mode-detail-card" id="teachingModeDetail">
+            <!-- Populated by script -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 20-Skill Catalog -->
+    <section id="skills" class="section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Curated Skill Catalog</div>
+          <h2>20 structured skills across Mind, Creative, Career &amp; Lifestyle</h2>
+          <p>Each skill template ships with Beginner, Intermediate, and Advanced milestones plus actionable practice routines—or generate a custom AI roadmap for any topic.</p>
+        </div>
+
+        <div class="catalog-controls">
+          <div class="filter-pills" id="skillFilters">
+            <button type="button" class="filter-btn active" data-cat="all">All (20)</button>
+            <button type="button" class="filter-btn" data-cat="mind_strategy">Mind &amp; Strategy</button>
+            <button type="button" class="filter-btn" data-cat="creative_expression">Creative &amp; Expression</button>
+            <button type="button" class="filter-btn" data-cat="communication_career">Communication &amp; Career</button>
+            <button type="button" class="filter-btn" data-cat="hands_on_lifestyle">Hands-On &amp; Lifestyle</button>
+          </div>
+          <input type="search" id="skillSearch" class="search-input" placeholder="Search skills (e.g. Chess, Coding, Yoga)..." aria-label="Search skill catalog" />
+        </div>
+
+        <div class="skills-grid" id="skillsGrid">
+          <!-- Populated by script -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Exam Arena & Mastery Engine -->
+    <section id="exams">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Exam Arena &amp; Spaced Repetition</div>
+          <h2>Built for high-stakes exams and lasting recall</h2>
+          <p>Timed mock exam simulations with real negative-marking calibration paired with an SM-2 inspired <code>MasteryEngine</code>.</p>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <h3>Built-In Competitive Exam Presets</h3>
+            <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">Configure custom targets, exam dates, and negative marking ratios—or start immediately with one of 7 calibrated presets:</p>
+            <div class="exam-list">
+              <div class="exam-item">
+                <div><strong>GATE CS</strong><span>Algorithms, OS, DBMS, Computer Networks, Discrete Math</span></div>
+                <div class="exam-meta">-0.33 neg<br/>70+/100</div>
+              </div>
+              <div class="exam-item">
+                <div><strong>JEE Main</strong><span>Physics Mechanics, Electrostatics, Calculus, Organic Chemistry</span></div>
+                <div class="exam-meta">-0.25 neg<br/>99+ %ile</div>
+              </div>
+              <div class="exam-item">
+                <div><strong>NEET UG</strong><span>Human Physiology, Genetics, Chemical Bonding, Optics</span></div>
+                <div class="exam-meta">-0.25 neg<br/>650+/720</div>
+              </div>
+              <div class="exam-item">
+                <div><strong>SAT Digital</strong><span>Algebra, Advanced Math, Craft &amp; Structure, Command of Evidence</span></div>
+                <div class="exam-meta">No neg<br/>1500+/1600</div>
+              </div>
+              <div class="exam-item">
+                <div><strong>GRE General</strong><span>Quantitative Reasoning, Text Completion, Analytical Writing</span></div>
+                <div class="exam-meta">No neg<br/>325+/340</div>
+              </div>
+              <div class="exam-item">
+                <div><strong>AWS Solutions Architect</strong><span>IAM, VPC Networking, Resilient Compute, Storage &amp; Cost Design</span></div>
+                <div class="exam-meta">No neg<br/>820+/1000</div>
+              </div>
+              <div class="exam-item">
+                <div><strong>UPSC Prelims GS</strong><span>Indian Polity, Modern History, Economy, Environment &amp; Geography</span></div>
+                <div class="exam-meta">-0.33 neg<br/>115+/200</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>How MasteryEngine Schedules Retention</h3>
+            <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">Progress advances only through verified recall, adjusting ease factors based on accuracy and hint independence (5% penalty per hint, capped at 25%):</p>
+            <ul class="rule-list">
+              <li><strong>&lt; 60% Adjusted Accuracy &rarr; Needs Revision:</strong> Resets consecutive passes and schedules a same-day <strong>6-hour</strong> remedial review with targeted video angles.</li>
+              <li><strong>60% – 79% &rarr; Practising:</strong> Builds developing recall and schedules the next check in <strong>1 to 2 days</strong> depending on hint independence.</li>
+              <li><strong>&ge; 80% (1st pass) &rarr; Provisional Mastery:</strong> Unlocks expanding review intervals until a follow-up check confirms durable memory.</li>
+              <li><strong>&ge; 80% (&ge; 2 consecutive passes, &le; 1 hint) &rarr; Mastered:</strong> Graduates the topic with long-horizon spaced retention checks.</li>
+              <li><strong>Progressive Quiz Ladder:</strong> Scales concept checks (<code>5 &rarr; 7 &rarr; 10 &rarr; 12+</code>), Retention Drills, Mixed Concepts Arena, and a 25-Question Final Mastery Test.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multimodal Studio & Tech Stack -->
+    <section id="studio" class="section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Multimodal Studio &amp; Architecture</div>
+          <h2>Powered by Gemini Multimodal &amp; Firebase</h2>
+          <p>Beyond text tutoring, Master AI includes a dedicated Studio for visual study diagrams, real-time voice coaching, and short concept explainers.</p>
+        </div>
+
+        <div class="studio-grid">
+          <article class="studio-card">
+            <span class="model-tag">gemini-nano-banana-2.1</span>
+            <h3>Visual Diagram &amp; Image Studio</h3>
+            <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">Generate or edit custom study visuals, mind maps, and mnemonic illustrations in 1:1, 16:9, or 9:16 aspect ratios.</p>
+          </article>
+
+          <article class="studio-card">
+            <span class="model-tag">gemini-3.8-live</span>
+            <h3>Live Voice Tutor</h3>
+            <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">Real-time conversational oral drills and Socratic voice practice across four distinct voices: <strong>Aoede</strong>, <strong>Puck</strong>, <strong>Charon</strong>, and <strong>Kore</strong>.</p>
+          </article>
+
+          <article class="studio-card">
+            <span class="model-tag">gemini-omni-1.2-flash</span>
+            <h3>Concept Video Generation</h3>
+            <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">Asynchronous 16:9 and 9:16 visual explainer clips via the Gemini Interactions API, paired with in-app curated YouTube playback.</p>
+          </article>
+        </div>
+
+        <div class="tech-chips" aria-label="Core technology stack">
+          <span class="tech-chip">Kotlin &amp; Jetpack Compose</span>
+          <span class="tech-chip">Material 3 (Warm Cream / Pine Night)</span>
+          <span class="tech-chip">gemini-4-hydrogen (Primary)</span>
+          <span class="tech-chip">gemini-3.5-flash-lite (Fallback)</span>
+          <span class="tech-chip">Firebase Auth &amp; Credential Manager</span>
+          <span class="tech-chip">Cloud Firestore + Security Rules</span>
+          <span class="tech-chip">Firebase App Check</span>
+          <span class="tech-chip">Android LockTask Focus Mode</span>
+          <span class="tech-chip">PDF / Markdown / JSON Roadmap Export</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>Master AI</strong> &bull; Built in <code>RitaDev-7/Master-AI</code>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/RitaDev-7/Master-AI" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="public/assets/aistudio/MASTER_AI_Product_Architecture_and_Roadmap_d16e8693.pdf" target="_blank" rel="noopener noreferrer">Architecture &amp; Roadmap PDF</a>
+        <a href="firebase-blueprint.json" target="_blank" rel="noopener noreferrer">Firestore Blueprint</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Theme Toggle (Light Warm Cream <-> Deep Pine Night)
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById("themeToggle");
+      const savedTheme = localStorage.getItem("master-ai-theme");
+      if (savedTheme === "dark" || savedTheme === "light") {
+        htmlEl.setAttribute("data-theme", savedTheme);
+      }
+      function updateThemeIcon() {
+        const isDark = htmlEl.getAttribute("data-theme") === "dark";
+        themeBtn.textContent = isDark ? "☀️" : "🌙";
+      }
+      updateThemeIcon();
+      themeBtn.addEventListener("click", function () {
+        const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        htmlEl.setAttribute("data-theme", next);
+        localStorage.setItem("master-ai-theme", next);
+        updateThemeIcon();
+      });
+
+      // Interactive Hero Workspace Preview
+      const previewData = {
+        mastery: {
+          title: "Kotlin & Android Mastery Path",
+          subtitle: "Prerequisite-ordered chapters \u2022 Socratic + Deep-Learning Tutor",
+          progress: "72%",
+          streak: "14-Day Streak \uD83D\uDD25",
+          topics: [
+            { name: "1. Coroutines & Structured Concurrency", meta: "Accuracy 94% \u2022 Next review in 7d", badge: "Mastered", cls: "state-mastered" },
+            { name: "2. StateFlow & Compose Unidirectional Flow", meta: "Accuracy 86% \u2022 1 pass confirmed", badge: "Provisional", cls: "state-provisional" },
+            { name: "3. Custom Layouts & Canvas Drawing", meta: "Accuracy 72% \u2022 Review due tomorrow", badge: "Practising", cls: "state-practising" },
+            { name: "4. Offline-First Room + Firestore Sync", meta: "Accuracy 54% \u2022 6h remedial drill", badge: "Needs Revision", cls: "state-revision" }
+          ]
+        },
+        exam: {
+          title: "GATE CS \u2014 Timed Mock Arena",
+          subtitle: "-0.33 Negative Marking \u2022 Target: Score 70+/100",
+          progress: "64%",
+          streak: "Readiness 78/100 \uD83C\uDFAF",
+          topics: [
+            { name: "Algorithms & Asymptotic Bounds", meta: "25Q Mixed Test \u2022 90% accuracy", badge: "Mastered", cls: "state-mastered" },
+            { name: "Operating Systems: Deadlocks & Paging", meta: "Concept Quiz #4 (12Q) \u2022 82%", badge: "Provisional", cls: "state-provisional" },
+            { name: "DBMS Normalization & B+ Trees", meta: "Retention Check \u2022 74% accuracy", badge: "Practising", cls: "state-practising" },
+            { name: "Computer Networks: TCP Congestion", meta: "Flagged by Nova Lens \u2022 Drill ready", badge: "Needs Revision", cls: "state-revision" }
+          ]
+        }
+      };
+
+      const previewTitle = document.getElementById("previewTitle");
+      const previewSubtitle = document.getElementById("previewSubtitle");
+      const previewProgress = document.getElementById("previewProgress");
+      const previewStreak = document.getElementById("previewStreak");
+      const previewTopics = document.getElementById("previewTopics");
+
+      function renderPreview(mode) {
+        const d = previewData[mode];
+        previewTitle.textContent = d.title;
+        previewSubtitle.textContent = d.subtitle;
+        previewProgress.style.width = d.progress;
+        previewStreak.textContent = d.streak;
+        previewTopics.innerHTML = d.topics.map(function (t) {
+          return '<div class="topic-row">' +
+            '<div><strong>' + t.name + '</strong><small>' + t.meta + '</small></div>' +
+            '<span class="state-badge ' + t.cls + '">' + t.badge + '</span>' +
+            '</div>';
+        }).join("");
+      }
+
+      document.querySelectorAll(".mode-switch button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".mode-switch button").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          renderPreview(btn.getAttribute("data-preview"));
+        });
+      });
+      renderPreview("mastery");
+
+      // 7 Teaching Modes
+      const teachingModes = [
+        {
+          id: "BEGINNER",
+          label: "Beginner Mode",
+          desc: "Explain from zero without assuming prior knowledge.",
+          example: "Sage Sol avoids jargon, builds intuitive everyday analogies first, and verifies each foundational step before introducing formal notation."
+        },
+        {
+          id: "DEEP_LEARNING",
+          label: "Deep-Learning Mode",
+          desc: "First-principles reasoning and conceptual links.",
+          example: "Connects why a rule or theorem works under the hood, linking related topics across chapters so knowledge transfers to unfamiliar problems."
+        },
+        {
+          id: "SOCRATIC",
+          label: "Socratic Mode",
+          desc: "Guide step-by-step with questions and hints.",
+          example: "Never spoils the final answer up front—asks targeted guiding questions and lets Pip Spark offer small clues only when you request them."
+        },
+        {
+          id: "EXAM",
+          label: "Exam Mode",
+          desc: "Align to exam syllabus, traps, and scoring format.",
+          example: "Highlights high-yield patterns, common distractor traps, time-per-question pacing, and negative-marking risk thresholds."
+        },
+        {
+          id: "PRACTICAL",
+          label: "Practical Mode",
+          desc: "Emphasize real-world use cases and projects.",
+          example: "Turns abstract theory into hands-on exercises, code snippets, or daily practice routines you can apply immediately."
+        },
+        {
+          id: "REVISION",
+          label: "Revision Mode",
+          desc: "Concise active-recall drill for weak or due topics.",
+          example: "Compresses notes into crisp flashcards, misconception checklists, and rapid-fire 5-question retention checks."
+        },
+        {
+          id: "ADVANCED",
+          label: "Advanced Mode",
+          desc: "Complex unfamiliar edge cases and mastery challenges.",
+          example: "Pushes beyond textbook examples into multi-concept synthesis, subtle corner cases, and 25-question mastery finals."
+        }
+      ];
+
+      const modePillsEl = document.getElementById("teachingModePills");
+      const modeDetailEl = document.getElementById("teachingModeDetail");
+
+      function renderTeachingModes(activeId) {
+        modePillsEl.innerHTML = teachingModes.map(function (m) {
+          const active = m.id === activeId ? " active" : "";
+          return '<button type="button" class="mode-pill' + active + '" data-mode="' + m.id + '">' + m.label + '</button>';
+        }).join("");
+
+        const current = teachingModes.find(function (m) { return m.id === activeId; }) || teachingModes[0];
+        modeDetailEl.innerHTML =
+          '<div>' +
+          '<div class="section-kicker" style="margin-bottom:6px;">TeachingMode.' + current.id + '</div>' +
+          '<h3>' + current.label + '</h3>' +
+          '<p style="color:var(--muted); margin: 8px 0 0;">' + current.desc + '</p>' +
+          '</div>' +
+          '<div class="mode-example"><strong>In Action:</strong> ' + current.example + '</div>';
+
+        modePillsEl.querySelectorAll(".mode-pill").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            renderTeachingModes(btn.getAttribute("data-mode"));
+          });
+        });
+      }
+      renderTeachingModes("DEEP_LEARNING");
+
+      // 20-Skill Curated Catalog
+      const skills = [
+        { name: "Chess", cat: "mind_strategy", catLabel: "Mind & Strategy", desc: "Opening principles, tactical motifs, endgame calculation, and game analysis." },
+        { name: "Psychology", cat: "mind_strategy", catLabel: "Mind & Strategy", desc: "Cognitive biases, behavioral conditioning, memory systems, and social dynamics." },
+        { name: "Gaming", cat: "mind_strategy", catLabel: "Mind & Strategy", desc: "Mechanical precision, macro decision-making, reaction drills, and VOD review." },
+        { name: "Rubik's Cube", cat: "mind_strategy", catLabel: "Mind & Strategy", desc: "Layer-by-layer foundations through F2L, OLL, PLL, and speedcubing lookahead." },
+        { name: "Reading", cat: "mind_strategy", catLabel: "Mind & Strategy", desc: "Active reading, structural synthesis, speed-comprehension, and retention notes." },
+
+        { name: "Drawing", cat: "creative_expression", catLabel: "Creative & Expression", desc: "Gesture, perspective, proportion, light & shadow, and figure construction." },
+        { name: "Painting", cat: "creative_expression", catLabel: "Creative & Expression", desc: "Color theory, brushwork, value hierarchy, and layered composition." },
+        { name: "Musical Instruments", cat: "creative_expression", catLabel: "Creative & Expression", desc: "Rhythm, ear training, scales, chord voicings, and repertoire mastery." },
+        { name: "Handwriting", cat: "creative_expression", catLabel: "Creative & Expression", desc: "Grip posture, stroke consistency, spacing rhythm, and legible speed." },
+        { name: "Writing & Publishing Books", cat: "creative_expression", catLabel: "Creative & Expression", desc: "Story architecture, drafting momentum, developmental editing, and publishing." },
+        { name: "Reading & Writing Research Papers", cat: "creative_expression", catLabel: "Creative & Expression", desc: "Literature critique, experimental design, academic prose, and citation rigor." },
+
+        { name: "Public Speaking", cat: "communication_career", catLabel: "Communication & Career", desc: "Vocal pacing, storytelling hooks, stage presence, and Q&A composure." },
+        { name: "Teaching", cat: "communication_career", catLabel: "Communication & Career", desc: "Scaffolding concepts, formative checks, analogies, and adaptive feedback." },
+        { name: "Preparing for Interviews", cat: "communication_career", catLabel: "Communication & Career", desc: "STAR behavioral framing, problem-solving articulation, and mock drills." },
+        { name: "Conducting Interviews", cat: "communication_career", catLabel: "Communication & Career", desc: "Structured rubrics, signal-vs-noise probing, and unbiased evaluation." },
+
+        { name: "Coding (Multiple Languages)", cat: "hands_on_lifestyle", catLabel: "Hands-On & Lifestyle", desc: "Python, Kotlin, JavaScript, C++, and systems thinking from syntax to architecture." },
+        { name: "Cooking", cat: "hands_on_lifestyle", catLabel: "Hands-On & Lifestyle", desc: "Knife skills, heat control, flavor balancing, and foundational culinary techniques." },
+        { name: "Yoga", cat: "hands_on_lifestyle", catLabel: "Hands-On & Lifestyle", desc: "Breathwork, alignment fundamentals, mobility flows, and mindful progression." },
+        { name: "Sports", cat: "hands_on_lifestyle", catLabel: "Hands-On & Lifestyle", desc: "Footwork, conditioning, biomechanics, tactical awareness, and match routines." },
+        { name: "Gardening", cat: "hands_on_lifestyle", catLabel: "Hands-On & Lifestyle", desc: "Soil health, seasonal planting, pruning, watering cadence, and pest balance." }
+      ];
+
+      let activeCategory = "all";
+      let searchQuery = "";
+      const skillsGrid = document.getElementById("skillsGrid");
+      const skillSearch = document.getElementById("skillSearch");
+
+      function renderSkills() {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = skills.filter(function (s) {
+          const catOk = activeCategory === "all" || s.cat === activeCategory;
+          const searchOk = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.catLabel.toLowerCase().includes(q);
+          return catOk && searchOk;
+        });
+
+        if (filtered.length === 0) {
+          skillsGrid.innerHTML = '<div class="skill-card" style="grid-column: 1 / -1;"><div class="skill-name">No matching skills</div><p class="skill-desc">In the Master AI app, you can also generate a custom AI roadmap for any subject or exam.</p></div>';
+          return;
+        }
+
+        skillsGrid.innerHTML = filtered.map(function (s) {
+          return '<article class="skill-card">' +
+            '<span class="skill-cat">' + s.catLabel + '</span>' +
+            '<div class="skill-name">' + s.name + '</div>' +
+            '<p class="skill-desc">' + s.desc + '</p>' +
+            '</article>';
+        }).join("");
+      }
+
+      document.querySelectorAll("#skillFilters .filter-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#skillFilters .filter-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          activeCategory = btn.getAttribute("data-cat");
+          renderSkills();
+        });
+      });
+
+      skillSearch.addEventListener("input", function (e) {
+        searchQuery = e.target.value;
+        renderSkills();
+      });
+
+      renderSkills();
+    })();
+  </script>
+</body>
+</html>
