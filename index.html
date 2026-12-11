@@ -595,6 +595,42 @@
     .quiz-opt:hover:not(:disabled) { border-color: var(--primary); }
     .quiz-opt.correct { background: #1B6B4A28; border-color: #1B6B4A; font-weight: 600; }
     .quiz-opt.wrong { background: #B84A3928; border-color: #B84A39; }
+    .quiz-opt.selected { border-color: var(--primary); background: var(--primary-container); color: var(--on-primary-container); font-weight: 600; }
+
+    .quick-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .quick-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--outline);
+      background: var(--surface-variant);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quick-chip:hover { border-color: var(--primary); color: var(--primary); }
+
+    .exam25-layout { display: grid; grid-template-columns: 1fr 270px; gap: 20px; align-items: start; }
+    .palette-card { background: var(--surface); border: 1px solid var(--outline); border-radius: var(--radius-lg); padding: 18px; position: sticky; top: 12px; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
+    .palette-btn {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--outline);
+      background: var(--surface-variant);
+      color: var(--ink);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .palette-btn.answered { background: var(--primary-container); color: var(--on-primary-container); border-color: var(--primary); }
+    .palette-btn.flagged { background: var(--secondary-container); color: var(--on-secondary-container); border-color: var(--secondary); }
+    .palette-btn.current { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .review-item { padding: 14px; border-radius: var(--radius-md); background: var(--surface-variant); border: 1px solid var(--outline-subtle); margin-top: 10px; font-size: 0.88rem; }
+    .review-item.ok { border-left: 4px solid #1B6B4A; }
+    .review-item.bad { border-left: 4px solid #B84A39; }
+    @media (max-width: 820px) { .exam25-layout { grid-template-columns: 1fr; } }
 
     /* Dialog Backdrop */
     .dialog-backdrop {
@@ -663,6 +699,7 @@
       </nav>
 
       <div class="nav-actions">
+        <button class="btn btn-soft btn-sm" id="navExam25Btn" type="button">25Q Exam</button>
         <button class="btn btn-outline btn-sm" id="myJourneysBtn" type="button">My Paths (<span id="savedCount">0</span>)</button>
         <button class="btn btn-primary btn-sm" id="openCustomBtn" type="button">+ Custom Subject</button>
         <button class="theme-toggle" id="settingsBtn" type="button" aria-label="AI Key Settings" title="Optional Gemini API Key">⚙️</button>
@@ -683,7 +720,8 @@
             </p>
             <div class="hero-cta">
               <a class="btn btn-primary" href="#skills">Choose a Subject</a>
-              <button class="btn btn-outline" id="heroCustomBtn" type="button">+ Build Custom Roadmap</button>
+              <button class="btn btn-soft" id="heroExam25Btn" type="button">Take 25Q Any-Subject Exam</button>
+              <button class="btn btn-outline" id="heroCustomBtn" type="button">+ Custom Roadmap</button>
             </div>
             <div class="quote-highlight">
               <div class="quote-label">Deep Focus</div>
@@ -841,7 +879,10 @@
         <div class="two-col">
           <div class="panel">
             <h3>Competitive Exam Presets</h3>
-            <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">Click an exam below to open its syllabus roadmap, target score tracker, and timed check:</p>
+            <p style="margin: 0; color: var(--muted); font-size: 0.9rem;">Click an exam below to open its syllabus roadmap, or launch a 25-question mock exam on any subject right now:</p>
+            <div style="margin-top: 12px;">
+              <button type="button" class="btn btn-primary btn-sm" id="arenaExam25Btn">Launch 25-Question Any-Subject Exam &rarr;</button>
+            </div>
             <div class="exam-list" id="examPresetsList"></div>
           </div>
 
@@ -923,9 +964,10 @@
     <div class="ws-subbar">
       <div class="ws-tabs" role="tablist">
         <button type="button" class="ws-tab active" data-ws-tab="path">1. Roadmap</button>
-        <button type="button" class="ws-tab" data-ws-tab="coach">2. Lesson &amp; AI Tutor</button>
-        <button type="button" class="ws-tab" data-ws-tab="practice">3. Practice Routines</button>
+        <button type="button" class="ws-tab" data-ws-tab="coach">2. AI Tutor</button>
+        <button type="button" class="ws-tab" data-ws-tab="practice">3. Practice</button>
         <button type="button" class="ws-tab" data-ws-tab="check">4. Concept Check</button>
+        <button type="button" class="ws-tab" data-ws-tab="exam25">5. 25Q Exam</button>
       </div>
       <div class="ws-progress-wrap">
         <span class="font-mono" id="wsMasteryLabel" style="font-size: 0.78rem; font-weight: 600;">0% Mastered</span>
@@ -988,22 +1030,94 @@
     </div>
   </div>
 
+  <!-- 25-Question Any-Subject Exam Launcher Modal -->
+  <div class="dialog-backdrop" id="exam25Modal" role="dialog" aria-modal="true" aria-labelledby="exam25ModalTitle">
+    <div class="dialog-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="exam25ModalTitle">🦊 25-Question Any-Subject Exam</h3>
+        <button class="btn btn-outline btn-sm" id="closeExam25Modal" type="button">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
+        Enter any subject, topic, or competitive exam to take a timed 25-question test right now. Uses your Gemini API key (if configured in ⚙️) or the built-in adaptive exam bank.
+      </p>
+      <form id="exam25Form">
+        <div class="form-field">
+          <label for="exam25SubjectInput">Subject / Topic / Exam</label>
+          <input class="form-input" id="exam25SubjectInput" required placeholder="e.g. Python, Organic Chemistry, GATE CS, World History, Chess" />
+        </div>
+        <div class="form-field">
+          <label for="exam25DifficultySelect">Difficulty Level</label>
+          <select class="form-input" id="exam25DifficultySelect">
+            <option value="Mixed Standard">Mixed Standard (Foundations to Application)</option>
+            <option value="Beginner">Beginner / Foundational</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Competitive / Advanced">Competitive / Advanced</option>
+          </select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-field">
+            <label for="exam25NegSelect">Negative Marking</label>
+            <select class="form-input" id="exam25NegSelect">
+              <option value="0">None (0)</option>
+              <option value="0.25">-0.25 per wrong</option>
+              <option value="0.33">-0.33 per wrong</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="exam25TimeSelect">Time Limit</label>
+            <select class="form-input" id="exam25TimeSelect">
+              <option value="25">25 Minutes</option>
+              <option value="30">30 Minutes</option>
+              <option value="0">Untimed</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:14px;">
+          <button class="btn btn-outline" type="button" id="cancelExam25Btn">Cancel</button>
+          <button class="btn btn-primary" type="submit">Start 25-Question Exam &rarr;</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 25-Question Exam Fullscreen Overlay -->
+  <div class="overlay" id="exam25Overlay" role="dialog" aria-modal="true" aria-labelledby="exam25Title">
+    <div class="ws-topbar">
+      <div class="ws-title-group">
+        <button class="btn btn-outline btn-sm" id="exam25CloseBtn" type="button">&larr; Exit Exam</button>
+        <div>
+          <h2 id="exam25Title">25-Question Exam</h2>
+          <div id="exam25Meta" style="font-size:0.8rem; color:var(--muted);"></div>
+        </div>
+      </div>
+      <div class="ws-controls">
+        <span class="focus-pill" id="exam25TimerPill">⏱️ <span id="exam25TimerText">25:00</span></span>
+        <button class="btn btn-primary btn-sm" id="exam25SubmitBtn" type="button">Submit Exam</button>
+      </div>
+    </div>
+    <div class="ws-body">
+      <div class="ws-container" id="exam25Content"></div>
+    </div>
+  </div>
+
   <!-- Optional AI Key Settings Modal -->
   <div class="dialog-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="dialog-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 id="settingsModalTitle">Live AI Tutor Settings (Optional)</h3>
+        <h3 id="settingsModalTitle">Live AI Tutor &amp; Exam Key (Optional)</h3>
         <button class="btn btn-outline btn-sm" id="closeSettingsModal" type="button">✕</button>
       </div>
       <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">
-        Master AI works immediately using curated roadmaps, routines, and concept checks. If you want live conversational Gemini tutoring and custom AI-generated questions in the browser, paste your own Gemini API key below (stored only in your browser's local storage).
+        Your Gemini API key is saved <strong>only in your own browser's local storage</strong> and never stored in the repository. Paste an AI Studio Gemini API key to enable live AI Tutor conversations and custom 25-question exams on any subject.
       </p>
       <div class="form-field">
         <label for="geminiKeyInput">Gemini API Key</label>
-        <input class="form-input" id="geminiKeyInput" type="password" placeholder="AIza..." />
+        <input class="form-input" id="geminiKeyInput" type="password" placeholder="Paste your Gemini API key..." />
       </div>
-      <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <div id="keyTestStatus" style="font-size:0.82rem; margin-bottom:12px; color:var(--muted);"></div>
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
         <button class="btn btn-outline btn-sm" type="button" id="clearKeyBtn">Clear Key</button>
+        <button class="btn btn-soft btn-sm" type="button" id="testKeyBtn">Test Key</button>
         <button class="btn btn-primary btn-sm" type="button" id="saveKeyBtn">Save Key</button>
       </div>
     </div>
@@ -1315,6 +1429,7 @@
         else if (currentTab === "coach") renderCoachTab(j, container);
         else if (currentTab === "practice") renderPracticeTab(j, container);
         else if (currentTab === "check") renderCheckTab(j, container);
+        else if (currentTab === "exam25") renderExam25Tab(j, container);
       }
 
       function renderPathTab(j, container) {
@@ -1404,6 +1519,12 @@
               '<span class="font-mono" style="font-size:0.74rem; color:var(--muted);">' + (hasKey ? 'Live Gemini Connected' : 'Built-in Coach (Add ⚙️ key for live Gemini)') + '</span>' +
             '</div>' +
             '<div class="mode-pills">' + pillsHtml + '</div>' +
+            '<div class="quick-prompts">' +
+              '<button type="button" class="quick-chip" data-qp="Explain this topic from scratch with an everyday analogy.">Explain simply</button>' +
+              '<button type="button" class="quick-chip" data-qp="Give me a concrete real-world example of this concept.">Real-world example</button>' +
+              '<button type="button" class="quick-chip" data-qp="What are the top 3 mistakes beginners make here?">Common mistakes</button>' +
+              '<button type="button" class="quick-chip" data-qp="Ask me one challenging check question without revealing the answer.">Quiz me</button>' +
+            '</div>' +
             '<div class="chat-log" id="wsChatLog">' + msgsHtml + '</div>' +
             '<form class="chat-form" id="wsChatForm">' +
               '<input class="chat-input" id="wsChatInput" placeholder="Ask Sage Sol about ' + escHtml(topic.title) + '..." required />' +
@@ -1428,12 +1549,7 @@
           });
         });
 
-        document.getElementById("wsChatForm").addEventListener("submit", async function (e) {
-          e.preventDefault();
-          const input = document.getElementById("wsChatInput");
-          const q = input.value.trim();
-          if (!q) return;
-          input.value = "";
+        async function sendTutorMessage(q) {
           j.chat.push({ role: "user", text: q });
           if (topic.masteryState === "NOT_STARTED") topic.masteryState = "LEARNING";
           saveJourneys();
@@ -1443,25 +1559,73 @@
           j.chat.push({ role: "model", text: reply });
           saveJourneys();
           renderWorkspace();
+        }
+
+        container.querySelectorAll("[data-qp]").forEach(btn => {
+          btn.addEventListener("click", function () {
+            sendTutorMessage(btn.getAttribute("data-qp"));
+          });
         });
+
+        document.getElementById("wsChatForm").addEventListener("submit", async function (e) {
+          e.preventDefault();
+          const input = document.getElementById("wsChatInput");
+          const q = input.value.trim();
+          if (!q) return;
+          input.value = "";
+          await sendTutorMessage(q);
+        });
+      }
+
+      async function callGeminiRaw(promptText, opts) {
+        const apiKey = (opts && opts.apiKey) || localStorage.getItem(API_KEY_STORAGE);
+        if (!apiKey) return { ok: false, error: "No API key configured." };
+        const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+        let lastErr = "Request failed";
+        for (const model of models) {
+          try {
+            const body = {
+              contents: (opts && opts.contents) || [{ role: "user", parts: [{ text: promptText }] }]
+            };
+            if (opts && opts.systemInstruction) {
+              body.systemInstruction = { parts: [{ text: opts.systemInstruction }] };
+            }
+            if (opts && opts.jsonMode) {
+              body.generationConfig = { responseMimeType: "application/json" };
+            }
+            const res = await fetch(
+              "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey),
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+              }
+            );
+            const data = await res.json();
+            if (!res.ok) {
+              lastErr = (data && data.error && data.error.message) || ("HTTP " + res.status);
+              continue;
+            }
+            const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+            if (txt) return { ok: true, text: txt.trim(), model: model };
+          } catch (err) {
+            lastErr = err && err.message ? err.message : "Network error";
+          }
+        }
+        return { ok: false, error: lastErr };
       }
 
       async function generateTutorReply(journey, topic, modeObj, question) {
         const apiKey = localStorage.getItem(API_KEY_STORAGE);
         if (apiKey) {
-          try {
-            const prompt = "You are Sage Sol in Master AI. Journey: " + journey.title + ". Topic: " + topic.title + " (" + topic.summary + "). Teaching Mode: " + modeObj.label + " (" + modeObj.desc + "). Learner asks: " + question + ". Respond concisely and clearly in character.";
-            const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            const data = await res.json();
-            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (txt) return "🦉 Sage Sol (" + modeObj.label + "):\n" + txt.trim();
-          } catch (_) {
-            // Fall back cleanly to built-in response
-          }
+          const history = journey.chat.slice(-8).map(m => ({
+            role: m.role === "user" ? "user" : "model",
+            parts: [{ text: m.text }]
+          }));
+          const sys = "You are Sage Sol, an encouraging AI Tutor in Master AI. Subject/Journey: " + journey.title + ". Goal: " + journey.goal + ". Active Milestone: " + topic.title + " (" + topic.summary + "). Objectives: " + topic.objectives.join("; ") + ". Teaching Mode: " + modeObj.label + " — " + modeObj.desc + ". Keep explanations crisp, structured, and helpful.";
+          const res = await callGeminiRaw(question, { systemInstruction: sys, contents: history });
+          if (res.ok) return "🦉 Sage Sol (" + modeObj.label + "):\n" + res.text;
+          return "🦉 Sage Sol (" + modeObj.label + " — Offline Fallback):\n(Live Gemini note: " + res.error + ")\n\n• Core Idea: " + topic.summary + "\n• Focus Goal: " + (topic.objectives[0] || topic.summary) + "\n• Next Step: " + (topic.objectives[1] || "Run the Concept Check or 25Q Exam.");
         }
         const obj1 = topic.objectives[0] || topic.summary;
         const obj2 = topic.objectives[1] || "verify your understanding with an example";
@@ -1469,7 +1633,7 @@
           return "🦉 Sage Sol (Socratic Mode):\nBefore I reveal the full answer about \"" + topic.title + "\", think about this:\n1) How does \"" + obj1 + "\" connect to \"" + question + "\"?\n2) What would break if you skipped the prerequisite step" + (topic.prerequisiteTitles[0] ? " (" + topic.prerequisiteTitles[0] + ")" : "") + "?\nReply with your intuition or jump to the Concept Check!";
         }
         if (modeObj.id === "EXAM") {
-          return "🦉 Sage Sol (Exam Mode):\nFor \"" + topic.title + "\", examiners typically test two things:\n• Core target: " + obj1 + "\n• Trap check: " + obj2 + "\nTip: Eliminate distractors that violate boundary conditions first, then run the 4-question Concept Check.";
+          return "🦉 Sage Sol (Exam Mode):\nFor \"" + topic.title + "\", examiners typically test two things:\n• Core target: " + obj1 + "\n• Trap check: " + obj2 + "\nTip: Eliminate distractors that violate boundary conditions first, then try the 25Q Exam tab.";
         }
         return "🦉 Sage Sol (" + modeObj.label + "):\nGreat question on \"" + topic.title + "\"!\n• Core Idea: " + topic.summary + "\n• Focus Goal: " + obj1 + "\n• Next Step: " + obj2 + "\n\n(Want live Gemini responses? Click ⚙️ in the top bar to connect your Gemini API key.)";
       }
@@ -1701,6 +1865,351 @@
           });
         }
       }
+
+      // 25-Question Exam Tab inside Workspace
+      function renderExam25Tab(j, container) {
+        const topicsHint = j.topics.map(t => t.title);
+        container.innerHTML =
+          '<div class="quiz-card">' +
+            '<div class="section-kicker">🦊 Pip Spark • 25-Question Final Mastery Exam</div>' +
+            '<h3>' + escHtml(j.title) + ' — 25 Questions</h3>' +
+            '<p style="color:var(--muted);">Test full command across all ' + j.topics.length + ' milestones in this path. ' +
+              (j.negRatio > 0 ? 'Negative marking: -' + j.negRatio + ' per wrong answer. ' : 'No negative marking. ') +
+              (localStorage.getItem(API_KEY_STORAGE) ? 'Gemini AI will generate 25 fresh questions.' : 'Uses adaptive exam bank (connect a Gemini key in ⚙️ for live custom AI questions).') +
+            '</p>' +
+            '<div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">' +
+              '<button type="button" class="btn btn-primary" id="wsLaunch25Btn">Start 25-Question Exam (25 min) &rarr;</button>' +
+              '<button type="button" class="btn btn-outline" id="wsCustom25Btn">Choose Any Other Subject</button>' +
+            '</div>' +
+          '</div>';
+        document.getElementById("wsLaunch25Btn").addEventListener("click", function () {
+          launchExam25(j.title, j.level || "Mixed Standard", j.negRatio || 0, 25, topicsHint);
+        });
+        document.getElementById("wsCustom25Btn").addEventListener("click", function () {
+          openDialog("exam25Modal");
+        });
+      }
+
+      // 25-Question Exam Engine (Any Subject, Anytime)
+      let exam25State = null;
+      let exam25Interval = null;
+
+      function buildFallback25Questions(subject, difficulty, topicsHint) {
+        const matchedSkill = SKILLS_DATA.find(s =>
+          subject.toLowerCase().includes(s.name.toLowerCase()) ||
+          s.name.toLowerCase().includes(subject.toLowerCase()) ||
+          (s.searchAliases || []).some(a => subject.toLowerCase().includes(a.toLowerCase()))
+        );
+        const matchedExam = EXAM_PRESETS.find(e =>
+          subject.toLowerCase().includes(e.name.toLowerCase())
+        );
+        const pool = [];
+        if (topicsHint && topicsHint.length) {
+          topicsHint.forEach(t => pool.push({ title: t, summary: "Core mastery of " + t, obj: "Demonstrate accurate application of " + t }));
+        } else if (matchedSkill) {
+          matchedSkill.milestones.forEach(m => pool.push({ title: m.title, summary: m.summary, obj: m.objectives[0] || m.summary }));
+        } else if (matchedExam) {
+          matchedExam.subjects.forEach(s => pool.push({ title: s, summary: "Core concepts and exam traps in " + s, obj: "Solve timed problems in " + s + " accurately" }));
+        } else {
+          [
+            "Foundational Terminology & First Principles",
+            "Core Concepts & Mental Models",
+            "Standard Problem Patterns",
+            "Prerequisite Sequencing & Dependencies",
+            "Error Diagnosis & Edge Cases",
+            "Applied Synthesis & Transfer",
+            "Speed Accuracy & Timed Recall",
+            "Advanced Scenarios & Evaluation"
+          ].forEach(t => pool.push({ title: subject + ": " + t, summary: "Mastery of " + t.toLowerCase() + " in " + subject, obj: "Apply " + t.toLowerCase() + " in " + subject + " reliably" }));
+        }
+
+        const templates = [
+          (p, i) => ({
+            q: "[Q" + (i + 1) + " • Core Principle] In " + subject + ", what is the primary purpose of \"" + p.title + "\"?",
+            options: [
+              p.summary,
+              "Memorizing answers without checking underlying reasoning",
+              "Skipping foundational prerequisites to save time",
+              "Avoiding practice drills and self-testing"
+            ],
+            correct: 0,
+            explain: "Correct: " + p.summary
+          }),
+          (p, i) => ({
+            q: "[Q" + (i + 1) + " • Objective Check] Which outcome best proves mastery of \"" + p.title + "\" in " + subject + "?",
+            options: [
+              "Reading a summary passively once",
+              p.obj,
+              "Relying on hints for every single prompt",
+              "Ignoring recurring mistakes"
+            ],
+            correct: 1,
+            explain: "Confirmed objective: " + p.obj
+          }),
+          (p, i) => ({
+            q: "[Q" + (i + 1) + " • Error Diagnosis] When learners struggle with \"" + p.title + "\" (" + difficulty + "), what is the most effective corrective action?",
+            options: [
+              "Jump immediately to unrelated advanced chapters",
+              "Hide mistakes and skip timed checks",
+              "Isolate the weak sub-concept, review its prerequisites, and re-test without hints",
+              "Avoid active recall completely"
+            ],
+            correct: 2,
+            explain: "Targeted remediation + hint-free active recall fixes misconception roots."
+          }),
+          (p, i) => ({
+            q: "[Q" + (i + 1) + " • Exam Strategy] Under timed conditions for " + subject + " (" + p.title + "), how should you handle an unfamiliar edge case?",
+            options: [
+              "Guess blindly on every hard item even with negative marking",
+              "Spend 50% of the exam on a single question",
+              "Skip reading constraints in the prompt",
+              "Verify boundary conditions, eliminate invalid choices, and flag if unsure"
+            ],
+            correct: 3,
+            explain: "Systematic elimination and time-boxing protect both speed and accuracy."
+          })
+        ];
+
+        const questions = [];
+        for (let i = 0; i < 25; i++) {
+          const p = pool[i % pool.length];
+          const fn = templates[i % templates.length];
+          questions.push(fn(p, i));
+        }
+        return questions;
+      }
+
+      async function generate25Questions(subject, difficulty, topicsHint) {
+        const apiKey = localStorage.getItem(API_KEY_STORAGE);
+        if (!apiKey) {
+          return { source: "bank", questions: buildFallback25Questions(subject, difficulty, topicsHint) };
+        }
+        const prompt =
+          "Create exactly 25 distinct, high-quality multiple-choice exam questions on the subject: \"" + subject + "\" at \"" + difficulty + "\" difficulty.\n" +
+          (topicsHint && topicsHint.length ? "Cover these syllabus areas: " + topicsHint.join(", ") + ".\n" : "") +
+          "Return ONLY valid JSON matching this exact structure:\n" +
+          "{\"questions\":[{\"q\":\"question text\",\"options\":[\"opt A\",\"opt B\",\"opt C\",\"opt D\"],\"correct\":0,\"explain\":\"brief explanation\"}]}\n" +
+          "Rules: 25 items in questions array, exactly 4 options per question, correct is integer 0..3, no markdown wrappers.";
+        const res = await callGeminiRaw(prompt, { jsonMode: true });
+        if (res.ok) {
+          try {
+            const fence = String.fromCharCode(96, 96, 96);
+            const raw = res.text.replace(new RegExp("^" + fence + "(?:json)?\\s*", "i"), "").replace(new RegExp(fence + "$", "i"), "").trim();
+            const parsed = JSON.parse(raw);
+            const arr = Array.isArray(parsed) ? parsed : (parsed.questions || []);
+            const valid = arr.filter(x => x && x.q && Array.isArray(x.options) && x.options.length === 4 && typeof x.correct === "number");
+            if (valid.length >= 10) {
+              while (valid.length < 25) {
+                valid.push(buildFallback25Questions(subject, difficulty, topicsHint)[valid.length]);
+              }
+              return { source: "gemini", questions: valid.slice(0, 25), model: res.model };
+            }
+          } catch (_) {
+            // Fall through to adaptive bank
+          }
+        }
+        return { source: "bank", error: res.error, questions: buildFallback25Questions(subject, difficulty, topicsHint) };
+      }
+
+      async function launchExam25(subject, difficulty, negRatio, minutes, topicsHint) {
+        const examOverlay = document.getElementById("exam25Overlay");
+        const contentEl = document.getElementById("exam25Content");
+        document.getElementById("exam25Title").textContent = subject + " — 25Q Exam";
+        document.getElementById("exam25Meta").textContent = difficulty + " • " + (negRatio > 0 ? "-" + negRatio + " neg marking" : "No negative marking");
+        document.getElementById("exam25SubmitBtn").style.display = "none";
+        if (exam25Interval) { clearInterval(exam25Interval); exam25Interval = null; }
+
+        examOverlay.classList.add("open");
+        document.body.classList.add("modal-open");
+        contentEl.innerHTML =
+          '<div class="quiz-card" style="text-align:center; padding:48px 24px;">' +
+            '<div class="section-kicker">🦊 Pip Spark</div>' +
+            '<h3>Preparing your 25-Question Exam on ' + escHtml(subject) + '...</h3>' +
+            '<p style="color:var(--muted);">Building 25 questions (' + escHtml(difficulty) + '). Please wait a moment.</p>' +
+          '</div>';
+
+        const result = await generate25Questions(subject, difficulty, topicsHint);
+        const totalSeconds = (minutes || 0) * 60;
+        exam25State = {
+          subject: subject,
+          difficulty: difficulty,
+          negRatio: Number(negRatio) || 0,
+          source: result.source,
+          apiNotice: result.error || "",
+          questions: result.questions,
+          answers: new Array(result.questions.length).fill(-1),
+          flagged: new Array(result.questions.length).fill(false),
+          qIdx: 0,
+          remainingSec: totalSeconds,
+          untimed: totalSeconds <= 0,
+          elapsedSec: 0,
+          submitted: false
+        };
+
+        document.getElementById("exam25SubmitBtn").style.display = "inline-flex";
+        updateExam25TimerUI();
+        exam25Interval = setInterval(function () {
+          if (!exam25State || exam25State.submitted) return;
+          exam25State.elapsedSec++;
+          if (!exam25State.untimed) {
+            if (exam25State.remainingSec > 0) exam25State.remainingSec--;
+            else {
+              exam25State.submitted = true;
+              clearInterval(exam25Interval);
+              exam25Interval = null;
+              renderExam25Overlay();
+              return;
+            }
+          }
+          updateExam25TimerUI();
+        }, 1000);
+
+        renderExam25Overlay();
+      }
+
+      function updateExam25TimerUI() {
+        const el = document.getElementById("exam25TimerText");
+        if (!exam25State) return;
+        el.textContent = exam25State.untimed ? "Untimed" : formatTime(exam25State.remainingSec);
+      }
+
+      function renderExam25Overlay() {
+        const s = exam25State;
+        const contentEl = document.getElementById("exam25Content");
+        if (!s) return;
+
+        if (s.submitted) {
+          document.getElementById("exam25SubmitBtn").style.display = "none";
+          let correct = 0, wrong = 0, skipped = 0;
+          s.questions.forEach((q, i) => {
+            if (s.answers[i] === -1) skipped++;
+            else if (s.answers[i] === q.correct) correct++;
+            else wrong++;
+          });
+          const total = s.questions.length;
+          const netScore = Math.max(0, Number((correct - wrong * s.negRatio).toFixed(2)));
+          const accPct = Math.round((correct / total) * 100);
+
+          contentEl.innerHTML =
+            '<div class="quiz-card">' +
+              '<div class="section-kicker">🐱 Nova Lens — 25-Question Exam Report</div>' +
+              '<h3>' + escHtml(s.subject) + ' — ' + netScore + ' / ' + total + ' (' + accPct + '% Accuracy)</h3>' +
+              '<p style="color:var(--muted);">Correct: <strong>' + correct + '</strong> &bull; Wrong: <strong>' + wrong + '</strong> &bull; Unattempted: <strong>' + skipped + '</strong> &bull; Time: ' + formatTime(s.elapsedSec) + '</p>' +
+              '<div style="display:flex; gap:10px; flex-wrap:wrap; margin:16px 0;">' +
+                '<button type="button" class="btn btn-primary btn-sm" id="retakeExam25Btn">Take Another 25Q Exam</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" id="exitAfterExam25Btn">Back to Master AI</button>' +
+              '</div>' +
+              '<h4 style="margin-top:20px;">Question-by-Question Review</h4>' +
+              s.questions.map((q, i) => {
+                const picked = s.answers[i];
+                const isOk = picked === q.correct;
+                return '<div class="review-item ' + (isOk ? 'ok' : 'bad') + '">' +
+                  '<strong>Q' + (i + 1) + '. ' + escHtml(q.q) + '</strong>' +
+                  '<div style="margin-top:6px;">Your answer: <strong>' + (picked === -1 ? 'Unattempted' : escHtml(q.options[picked])) + '</strong> &bull; Correct: <strong>' + escHtml(q.options[q.correct]) + '</strong></div>' +
+                  '<div style="color:var(--muted); margin-top:4px;">' + escHtml(q.explain || '') + '</div>' +
+                '</div>';
+              }).join("") +
+            '</div>';
+
+          document.getElementById("retakeExam25Btn").addEventListener("click", function () {
+            closeExam25Overlay();
+            openDialog("exam25Modal");
+          });
+          document.getElementById("exitAfterExam25Btn").addEventListener("click", closeExam25Overlay);
+          return;
+        }
+
+        const qObj = s.questions[s.qIdx];
+        const answeredCount = s.answers.filter(a => a !== -1).length;
+        const noticeHtml = s.source === "gemini"
+          ? '<span class="state-badge state-mastered">Gemini Live 25Q</span>'
+          : '<span class="state-badge state-practising">Built-in 25Q Bank' + (s.apiNotice ? ' (Fallback)' : '') + '</span>';
+
+        contentEl.innerHTML =
+          '<div class="exam25-layout">' +
+            '<div class="quiz-card">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">' +
+                '<span class="section-kicker" style="margin:0;">Question ' + (s.qIdx + 1) + ' of ' + s.questions.length + '</span>' +
+                noticeHtml +
+              '</div>' +
+              (s.apiNotice ? '<div style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">Live Gemini note: ' + escHtml(s.apiNotice) + '</div>' : '') +
+              '<h3 style="font-size:1.15rem; margin-bottom:12px;">' + escHtml(qObj.q) + '</h3>' +
+              '<div>' +
+              qObj.options.map((opt, idx) => {
+                const sel = s.answers[s.qIdx] === idx ? " selected" : "";
+                return '<button type="button" class="quiz-opt' + sel + '" data-e25-opt="' + idx + '">' + String.fromCharCode(65 + idx) + '. ' + escHtml(opt) + '</button>';
+              }).join("") +
+              '</div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:18px;">' +
+                '<div style="display:flex; gap:8px;">' +
+                  '<button type="button" class="btn btn-outline btn-sm" id="e25PrevBtn"' + (s.qIdx === 0 ? ' disabled' : '') + '>&larr; Prev</button>' +
+                  '<button type="button" class="btn btn-outline btn-sm" id="e25FlagBtn">' + (s.flagged[s.qIdx] ? 'Unflag ⚑' : 'Flag ⚑') + '</button>' +
+                  '<button type="button" class="btn btn-outline btn-sm" id="e25ClearBtn">Clear</button>' +
+                '</div>' +
+                '<button type="button" class="btn btn-primary btn-sm" id="e25NextBtn">' + (s.qIdx + 1 < s.questions.length ? 'Next &rarr;' : 'Finish &amp; Submit') + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<aside class="palette-card">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center;"><strong>Question Palette</strong><span class="font-mono" style="font-size:0.76rem;">' + answeredCount + '/25</span></div>' +
+              '<div class="palette-grid">' +
+              s.questions.map((_, idx) => {
+                let cls = "palette-btn";
+                if (s.flagged[idx]) cls += " flagged";
+                else if (s.answers[idx] !== -1) cls += " answered";
+                if (idx === s.qIdx) cls += " current";
+                return '<button type="button" class="' + cls + '" data-e25-jump="' + idx + '">' + (idx + 1) + '</button>';
+              }).join("") +
+              '</div>' +
+              '<div style="font-size:0.75rem; color:var(--muted);">Green = Answered &bull; Amber = Flagged</div>' +
+            '</aside>' +
+          '</div>';
+
+        contentEl.querySelectorAll("[data-e25-opt]").forEach(btn => {
+          btn.addEventListener("click", function () {
+            s.answers[s.qIdx] = parseInt(btn.getAttribute("data-e25-opt"), 10);
+            renderExam25Overlay();
+          });
+        });
+        contentEl.querySelectorAll("[data-e25-jump]").forEach(btn => {
+          btn.addEventListener("click", function () {
+            s.qIdx = parseInt(btn.getAttribute("data-e25-jump"), 10);
+            renderExam25Overlay();
+          });
+        });
+        document.getElementById("e25PrevBtn").addEventListener("click", function () {
+          if (s.qIdx > 0) { s.qIdx--; renderExam25Overlay(); }
+        });
+        document.getElementById("e25FlagBtn").addEventListener("click", function () {
+          s.flagged[s.qIdx] = !s.flagged[s.qIdx];
+          renderExam25Overlay();
+        });
+        document.getElementById("e25ClearBtn").addEventListener("click", function () {
+          s.answers[s.qIdx] = -1;
+          renderExam25Overlay();
+        });
+        document.getElementById("e25NextBtn").addEventListener("click", function () {
+          if (s.qIdx + 1 < s.questions.length) { s.qIdx++; renderExam25Overlay(); }
+          else { submitExam25(); }
+        });
+      }
+
+      function submitExam25() {
+        if (!exam25State) return;
+        exam25State.submitted = true;
+        if (exam25Interval) { clearInterval(exam25Interval); exam25Interval = null; }
+        renderExam25Overlay();
+      }
+
+      function closeExam25Overlay() {
+        if (exam25Interval) { clearInterval(exam25Interval); exam25Interval = null; }
+        document.getElementById("exam25Overlay").classList.remove("open");
+        if (!overlay.classList.contains("open")) {
+          document.body.classList.remove("modal-open");
+        }
+      }
+
+      document.getElementById("exam25CloseBtn").addEventListener("click", closeExam25Overlay);
+      document.getElementById("exam25SubmitBtn").addEventListener("click", submitExam25);
 
       // Workspace controls
       document.querySelectorAll(".ws-tab").forEach(btn => {
@@ -1977,12 +2486,43 @@
       });
       document.getElementById("closeJourneysModal").addEventListener("click", () => closeDialog("journeysModal"));
 
+      document.getElementById("navExam25Btn").addEventListener("click", () => openDialog("exam25Modal"));
+      document.getElementById("heroExam25Btn").addEventListener("click", () => openDialog("exam25Modal"));
+      document.getElementById("arenaExam25Btn").addEventListener("click", () => openDialog("exam25Modal"));
+      document.getElementById("closeExam25Modal").addEventListener("click", () => closeDialog("exam25Modal"));
+      document.getElementById("cancelExam25Btn").addEventListener("click", () => closeDialog("exam25Modal"));
+
+      document.getElementById("exam25Form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const subj = document.getElementById("exam25SubjectInput").value.trim();
+        if (!subj) return;
+        const diff = document.getElementById("exam25DifficultySelect").value;
+        const neg = parseFloat(document.getElementById("exam25NegSelect").value) || 0;
+        const mins = parseInt(document.getElementById("exam25TimeSelect").value, 10) || 0;
+        closeDialog("exam25Modal");
+        launchExam25(subj, diff, neg, mins, null);
+      });
+
       // Optional Gemini Key Settings
       document.getElementById("settingsBtn").addEventListener("click", function () {
         document.getElementById("geminiKeyInput").value = localStorage.getItem(API_KEY_STORAGE) || "";
+        document.getElementById("keyTestStatus").textContent = localStorage.getItem(API_KEY_STORAGE) ? "A key is saved in your browser." : "No key saved yet (using built-in offline engine).";
         openDialog("settingsModal");
       });
       document.getElementById("closeSettingsModal").addEventListener("click", () => closeDialog("settingsModal"));
+      document.getElementById("testKeyBtn").addEventListener("click", async function () {
+        const val = document.getElementById("geminiKeyInput").value.trim();
+        const statusEl = document.getElementById("keyTestStatus");
+        if (!val) { statusEl.textContent = "Please paste a key first."; return; }
+        statusEl.textContent = "Testing connection with Gemini...";
+        const res = await callGeminiRaw("Reply with OK.", { apiKey: val });
+        if (res.ok) {
+          localStorage.setItem(API_KEY_STORAGE, val);
+          statusEl.textContent = "Connected (" + res.model + ") and saved to your browser!";
+        } else {
+          statusEl.textContent = "Connection failed: " + res.error;
+        }
+      });
       document.getElementById("saveKeyBtn").addEventListener("click", function () {
         const val = document.getElementById("geminiKeyInput").value.trim();
         if (val) localStorage.setItem(API_KEY_STORAGE, val);
@@ -1992,6 +2532,7 @@
       document.getElementById("clearKeyBtn").addEventListener("click", function () {
         localStorage.removeItem(API_KEY_STORAGE);
         document.getElementById("geminiKeyInput").value = "";
+        document.getElementById("keyTestStatus").textContent = "Cleared.";
         closeDialog("settingsModal");
         if (currentJourneyId) renderWorkspace();
       });
