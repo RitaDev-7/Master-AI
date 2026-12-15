@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="window.__onKatexReady && window.__onKatexReady()"></script>
   <style>
     :root {
       --bg: #FAF6EE;
@@ -538,10 +540,117 @@
       border-radius: var(--radius-sm);
       max-width: 88%;
       font-size: 0.9rem;
-      white-space: pre-wrap;
     }
-    .chat-msg.model { background: var(--surface); border: 1px solid var(--outline); align-self: flex-start; }
-    .chat-msg.user { background: var(--primary); color: var(--on-primary); align-self: flex-end; }
+    .chat-msg.model {
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      align-self: flex-start;
+      white-space: normal;
+      line-height: 1.62;
+      word-break: break-word;
+    }
+    .chat-msg.model > :first-child { margin-top: 0; }
+    .chat-msg.model > :last-child { margin-bottom: 0; }
+    .chat-msg.model p { margin: 0 0 8px; }
+    .chat-msg.model h1,
+    .chat-msg.model h2,
+    .chat-msg.model h3,
+    .chat-msg.model h4 {
+      font-family: "Fraunces", Georgia, serif;
+      color: var(--ink);
+      margin: 12px 0 6px;
+      line-height: 1.3;
+    }
+    .chat-msg.model h1 { font-size: 1.14rem; }
+    .chat-msg.model h2 { font-size: 1.06rem; }
+    .chat-msg.model h3 { font-size: 0.99rem; }
+    .chat-msg.model h4 { font-size: 0.93rem; }
+    .chat-msg.model strong { font-weight: 700; color: var(--ink); }
+    .chat-msg.model em { font-style: italic; }
+    .chat-msg.model ul,
+    .chat-msg.model ol { margin: 4px 0 10px; padding-left: 22px; }
+    .chat-msg.model li { margin: 3px 0; }
+    .chat-msg.model hr.chat-hr {
+      border: none;
+      border-top: 1px solid var(--outline-subtle);
+      margin: 10px 0;
+    }
+    .chat-msg.model blockquote.chat-quote {
+      border-left: 3px solid var(--primary);
+      padding: 2px 0 2px 10px;
+      margin: 8px 0;
+      color: var(--muted);
+    }
+    .chat-msg.model code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84em;
+      background: var(--surface-variant);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    .chat-msg.model pre.chat-pre {
+      background: var(--surface-variant);
+      border: 1px solid var(--outline-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 8px 0;
+      overflow-x: auto;
+    }
+    .chat-msg.model pre.chat-pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 0.82rem;
+      line-height: 1.48;
+      white-space: pre;
+    }
+    .chat-msg.model table.chat-table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 8px 0;
+      font-size: 0.84rem;
+    }
+    .chat-msg.model table.chat-table th,
+    .chat-msg.model table.chat-table td {
+      border: 1px solid var(--outline-subtle);
+      padding: 6px 9px;
+      text-align: left;
+    }
+    .chat-msg.model table.chat-table th {
+      background: var(--surface-variant);
+      font-weight: 600;
+    }
+    .chat-msg.model a { color: var(--primary); text-decoration: underline; }
+    .chat-msg.model .katex { font-size: 1.02em; }
+    .chat-msg.model .katex-display,
+    .chat-msg.model .math-block {
+      margin: 10px 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      text-align: center;
+      padding: 4px 0;
+    }
+    .chat-msg.model .math-inline,
+    .chat-msg.model .math-block {
+      font-family: "KaTeX_Main", "Cambria Math", "Times New Roman", Georgia, serif;
+    }
+    .chat-msg.model .math-inline var,
+    .chat-msg.model .math-block var { font-style: italic; }
+    .chat-msg.model .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.88em;
+      line-height: 1.1;
+    }
+    .chat-msg.model .math-num {
+      border-bottom: 1px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .chat-msg.model .math-den { padding: 1px 3px 0; }
+    .chat-msg.model .math-rm { font-style: normal; font-family: "Plus Jakarta Sans", sans-serif; }
+    .chat-msg.user { background: var(--primary); color: var(--on-primary); align-self: flex-end; white-space: pre-wrap; }
     .chat-form { display: flex; gap: 10px; }
     .chat-input {
       flex: 1;
@@ -1290,6 +1399,423 @@
           .replace(/"/g, "&quot;");
       }
 
+      const TEX_SYMBOLS = {
+        alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ϵ", varepsilon: "ε",
+        zeta: "ζ", eta: "η", theta: "θ", vartheta: "ϑ", iota: "ι", kappa: "κ",
+        lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", varpi: "ϖ",
+        rho: "ρ", varrho: "ϱ", sigma: "σ", varsigma: "ς", tau: "τ", upsilon: "υ",
+        phi: "ϕ", varphi: "φ", chi: "χ", psi: "ψ", omega: "ω",
+        Gamma: "Γ", Delta: "Δ", Theta: "Θ", Lambda: "Λ", Xi: "Ξ", Pi: "Π",
+        Sigma: "Σ", Upsilon: "Υ", Phi: "Φ", Psi: "Ψ", Omega: "Ω",
+        hbar: "ℏ", ell: "ℓ", Re: "ℜ", Im: "ℑ", wp: "℘", aleph: "ℵ",
+        infty: "∞", partial: "∂", nabla: "∇", pm: "±", mp: "∓",
+        times: "×", cdot: "·", div: "÷", ast: "∗", star: "⋆", circ: "∘", bullet: "•",
+        leq: "≤", le: "≤", geq: "≥", ge: "≥", neq: "≠", ne: "≠",
+        approx: "≈", equiv: "≡", sim: "∼", simeq: "≃", cong: "≅", propto: "∝",
+        ll: "≪", gg: "≫", to: "→", rightarrow: "→", leftarrow: "←", leftrightarrow: "↔",
+        Rightarrow: "⇒", Leftarrow: "⇐", Leftrightarrow: "⇔", mapsto: "↦",
+        uparrow: "↑", downarrow: "↓", langle: "⟨", rangle: "⟩",
+        in: "∈", notin: "∉", ni: "∋", subset: "⊂", subseteq: "⊆", supset: "⊃", supseteq: "⊇",
+        cup: "∪", cap: "∩", setminus: "∖", emptyset: "∅", varnothing: "∅",
+        forall: "∀", exists: "∃", nexists: "∄", neg: "¬", land: "∧", lor: "∨",
+        therefore: "∴", because: "∵", angle: "∠", perp: "⊥", parallel: "∥",
+        int: "∫", iint: "∬", iiint: "∭", oint: "∮", sum: "∑", prod: "∏", coprod: "∐",
+        dots: "…", ldots: "…", cdots: "⋯", vdots: "⋮", ddots: "⋱",
+        prime: "′", dag: "†", ddag: "‡", degree: "°", quad: " ", qquad: "  "
+      };
+
+      function readTexGroup(src, pos) {
+        while (pos < src.length && src[pos] === " ") pos++;
+        if (pos >= src.length) return { value: "", next: pos };
+        if (src[pos] === "{") {
+          let depth = 1, i = pos + 1;
+          while (i < src.length && depth > 0) {
+            if (src[i] === "\\" && i + 1 < src.length) { i += 2; continue; }
+            if (src[i] === "{") depth++;
+            else if (src[i] === "}") depth--;
+            i++;
+          }
+          return { value: src.slice(pos + 1, Math.max(pos + 1, i - 1)), next: i };
+        }
+        if (src[pos] === "\\") {
+          const m = src.slice(pos).match(/^\\[A-Za-z]+|^\\./);
+          if (m) return { value: m[0], next: pos + m[0].length };
+        }
+        return { value: src[pos], next: pos + 1 };
+      }
+
+      function formatTexFallback(tex) {
+        let out = "";
+        let i = 0;
+        while (i < tex.length) {
+          const ch = tex[i];
+          if (ch === "\\") {
+            const cmdMatch = tex.slice(i + 1).match(/^([A-Za-z]+)/);
+            if (cmdMatch) {
+              const cmd = cmdMatch[1];
+              i += 1 + cmd.length;
+              if (cmd === "left" || cmd === "right" || cmd === "big" || cmd === "Big" || cmd === "bigg" || cmd === "Bigg" || cmd === "displaystyle" || cmd === "textstyle") {
+                continue;
+              }
+              if (cmd === "frac" || cmd === "dfrac" || cmd === "tfrac") {
+                const num = readTexGroup(tex, i);
+                const den = readTexGroup(tex, num.next);
+                i = den.next;
+                out += '<span class="math-frac"><span class="math-num">' + formatTexFallback(num.value) + '</span><span class="math-den">' + formatTexFallback(den.value) + '</span></span>';
+                continue;
+              }
+              if (cmd === "sqrt") {
+                let rootIdx = "";
+                if (tex[i] === "[") {
+                  const endBracket = tex.indexOf("]", i + 1);
+                  if (endBracket !== -1) {
+                    rootIdx = '<sup>' + formatTexFallback(tex.slice(i + 1, endBracket)) + '</sup>';
+                    i = endBracket + 1;
+                  }
+                }
+                const rad = readTexGroup(tex, i);
+                i = rad.next;
+                out += rootIdx + '√(' + formatTexFallback(rad.value) + ')';
+                continue;
+              }
+              if (cmd === "text" || cmd === "mathrm" || cmd === "operatorname" || cmd === "mathsf") {
+                const grp = readTexGroup(tex, i);
+                i = grp.next;
+                out += '<span class="math-rm">' + escHtml(grp.value) + '</span>';
+                continue;
+              }
+              if (cmd === "mathbf" || cmd === "textbf" || cmd === "boldsymbol") {
+                const grp = readTexGroup(tex, i);
+                i = grp.next;
+                out += '<strong>' + formatTexFallback(grp.value) + '</strong>';
+                continue;
+              }
+              if (cmd === "hat" || cmd === "vec" || cmd === "bar" || cmd === "overline" || cmd === "dot" || cmd === "tilde") {
+                const grp = readTexGroup(tex, i);
+                i = grp.next;
+                const comb = cmd === "hat" ? "\u0302" : cmd === "vec" ? "\u20D7" : (cmd === "bar" || cmd === "overline") ? "\u0304" : cmd === "dot" ? "\u0307" : "\u0303";
+                out += formatTexFallback(grp.value) + comb;
+                continue;
+              }
+              if (Object.prototype.hasOwnProperty.call(TEX_SYMBOLS, cmd)) {
+                out += TEX_SYMBOLS[cmd];
+                continue;
+              }
+              out += escHtml(cmd);
+              continue;
+            }
+            const nextCh = tex[i + 1] || "";
+            i += 2;
+            if (nextCh === "," || nextCh === ";" || nextCh === ":" || nextCh === " ") out += " ";
+            else if (nextCh === "!") continue;
+            else if (nextCh === "|") out += "‖";
+            else out += escHtml(nextCh);
+            continue;
+          }
+          if (ch === "^" || ch === "_") {
+            const tag = ch === "^" ? "sup" : "sub";
+            const grp = readTexGroup(tex, i + 1);
+            i = grp.next;
+            out += "<" + tag + ">" + formatTexFallback(grp.value) + "</" + tag + ">";
+            continue;
+          }
+          if (ch === "{") {
+            const grp = readTexGroup(tex, i);
+            i = grp.next;
+            out += formatTexFallback(grp.value);
+            continue;
+          }
+          if (ch === "}") { i++; continue; }
+          if (/[A-Za-z]/.test(ch)) {
+            out += "<var>" + escHtml(ch) + "</var>";
+            i++;
+            continue;
+          }
+          out += escHtml(ch);
+          i++;
+        }
+        return out;
+      }
+
+      function renderMath(tex, isBlock) {
+        const clean = String(tex || "").trim();
+        if (window.katex && typeof window.katex.renderToString === "function") {
+          try {
+            return window.katex.renderToString(clean, {
+              displayMode: Boolean(isBlock),
+              throwOnError: false,
+              strict: false
+            });
+          } catch (_) {}
+        }
+        const rendered = formatTexFallback(clean);
+        return isBlock
+          ? '<div class="math-block">' + rendered + '</div>'
+          : '<span class="math-inline">' + rendered + '</span>';
+      }
+
+      function renderTutorRichText(raw) {
+        const tokens = [];
+        function putToken(html, kind) {
+          const idx = tokens.length;
+          tokens.push(html);
+          return "\uE000" + kind + idx + "\uE001";
+        }
+
+        let text = String(raw || "").replace(/\r\n?/g, "\n");
+
+        // 1. Protect fenced code blocks and inline code before math/markdown parsing
+        text = text.replace(/```([A-Za-z0-9_+-]*)[ \t]*\n([\s\S]*?)```/g, function (_, lang, code) {
+          const langAttr = lang ? ' class="language-' + escHtml(lang) + '"' : "";
+          return putToken('<pre class="chat-pre"><code' + langAttr + '>' + escHtml(code.replace(/\n$/, "")) + '</code></pre>', "B");
+        });
+        text = text.replace(/`([^`\n]+)`/g, function (_, code) {
+          return putToken('<code>' + escHtml(code) + '</code>', "I");
+        });
+
+        // 2. Extract math expressions safely (block & inline) without lookbehind
+        let scanned = "";
+        let i = 0;
+        while (i < text.length) {
+          const ch = text[i];
+          if (ch === "\\" && i + 1 < text.length) {
+            const nx = text[i + 1];
+            if (nx === "[") {
+              const end = text.indexOf("\\]", i + 2);
+              if (end !== -1) {
+                scanned += "\n" + putToken(renderMath(text.slice(i + 2, end), true), "B") + "\n";
+                i = end + 2;
+                continue;
+              }
+            }
+            if (nx === "(") {
+              const end = text.indexOf("\\)", i + 2);
+              if (end !== -1 && text.slice(i + 2, end).indexOf("\n\n") === -1) {
+                scanned += putToken(renderMath(text.slice(i + 2, end), false), "I");
+                i = end + 2;
+                continue;
+              }
+            }
+            if (nx === "$") {
+              scanned += putToken("$", "I");
+              i += 2;
+              continue;
+            }
+          }
+          if (ch === "$") {
+            if (text[i + 1] === "$") {
+              let end = text.indexOf("$$", i + 2);
+              while (end !== -1 && text[end - 1] === "\\") {
+                end = text.indexOf("$$", end + 2);
+              }
+              if (end !== -1) {
+                scanned += "\n" + putToken(renderMath(text.slice(i + 2, end), true), "B") + "\n";
+                i = end + 2;
+                continue;
+              }
+            } else if (i + 1 < text.length && !/\s/.test(text[i + 1])) {
+              let j = i + 1;
+              let found = -1;
+              while (j < text.length && text[j] !== "\n") {
+                if (text[j] === "\\" && j + 1 < text.length) { j += 2; continue; }
+                if (text[j] === "$") {
+                  if (!/\s/.test(text[j - 1]) && (j + 1 >= text.length || !/[0-9]/.test(text[j + 1]))) {
+                    found = j;
+                  }
+                  break;
+                }
+                j++;
+              }
+              if (found !== -1) {
+                scanned += putToken(renderMath(text.slice(i + 1, found), false), "I");
+                i = found + 1;
+                continue;
+              }
+            }
+          }
+          scanned += ch;
+          i++;
+        }
+
+        function formatInline(s) {
+          let out = escHtml(s);
+          // Protect escaped punctuation like \* or \#
+          out = out.replace(/\\([\\`*_{}[\]()#+\-.!~])/g, function (_, c) {
+            return putToken(escHtml(c), "I");
+          });
+          // Links [label](https://...)
+          out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, function (_, label, url) {
+            return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+          });
+          // Bold + Italic, Bold, Italic, Strikethrough
+          out = out.replace(/\*\*\*([^\s*](?:[\s\S]*?[^\s*])?)\*\*\*/g, "<strong><em>$1</em></strong>");
+          out = out.replace(/___([^\s_](?:[\s\S]*?[^\s_])?)___/g, "<strong><em>$1</em></strong>");
+          out = out.replace(/\*\*([^\s*](?:[\s\S]*?[^\s*])?)\*\*/g, "<strong>$1</strong>");
+          out = out.replace(/__([^\s_](?:[\s\S]*?[^\s_])?)__/g, "<strong>$1</strong>");
+          out = out.replace(/\*([^\s*](?:[^*]*[^\s*])?)\*/g, "<em>$1</em>");
+          out = out.replace(/(^|[\s(])_([^\s_](?:[^_]*[^\s_])?)_(?=$|[\s.,;:!?)\]])/g, "$1<em>$2</em>");
+          out = out.replace(/~~([^\s~](?:[^~]*[^\s~])?)~~/g, "<del>$1</del>");
+          return out;
+        }
+
+        function restoreTokens(html) {
+          let prev;
+          do {
+            prev = html;
+            html = html.replace(/\uE000[BI](\d+)\uE001/g, function (_, idx) {
+              return tokens[Number(idx)] || "";
+            });
+          } while (html !== prev);
+          return html;
+        }
+
+        // 3. Parse block-level markdown line by line
+        const lines = scanned.split("\n");
+        const blocks = [];
+        let idx = 0;
+
+        function isBlockTokenLine(line) {
+          return /^\s*\uE000B\d+\uE001\s*$/.test(line);
+        }
+        function isHrLine(line) {
+          return /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/.test(line);
+        }
+        function isHeadingLine(line) {
+          return /^\s*(#{1,6})\s+(.*)$/.test(line);
+        }
+        function isUlLine(line) {
+          return /^\s*[-*•]\s+(.*)$/.test(line);
+        }
+        function isOlLine(line) {
+          return /^\s*(\d+)[.)]\s+(.*)$/.test(line);
+        }
+        function isQuoteLine(line) {
+          return /^\s*>\s?(.*)$/.test(line);
+        }
+        function isTableRow(line) {
+          return /^\s*\|.*\|\s*$/.test(line);
+        }
+        function isTableSep(line) {
+          return /^\s*\|(?:\s*:?-{2,}:?\s*\|)+\s*$/.test(line);
+        }
+
+        while (idx < lines.length) {
+          const line = lines[idx];
+          if (!line.trim()) { idx++; continue; }
+
+          if (isBlockTokenLine(line)) {
+            blocks.push(line.trim());
+            idx++;
+            continue;
+          }
+          if (isHrLine(line)) {
+            blocks.push('<hr class="chat-hr" />');
+            idx++;
+            continue;
+          }
+          const hMatch = line.match(/^\s*(#{1,6})\s+(.*)$/);
+          if (hMatch) {
+            const lvl = Math.min(4, hMatch[1].length);
+            blocks.push('<h' + lvl + '>' + formatInline(hMatch[2].trim()) + '</h' + lvl + '>');
+            idx++;
+            continue;
+          }
+          if (isTableRow(line) && idx + 1 < lines.length && isTableSep(lines[idx + 1])) {
+            const parseCells = row => row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+            const headers = parseCells(line);
+            idx += 2;
+            const rows = [];
+            while (idx < lines.length && isTableRow(lines[idx])) {
+              rows.push(parseCells(lines[idx]));
+              idx++;
+            }
+            let tbl = '<table class="chat-table"><thead><tr>' +
+              headers.map(h => '<th>' + formatInline(h) + '</th>').join("") +
+              '</tr></thead>';
+            if (rows.length) {
+              tbl += '<tbody>' + rows.map(r =>
+                '<tr>' + r.map(c => '<td>' + formatInline(c) + '</td>').join("") + '</tr>'
+              ).join("") + '</tbody>';
+            }
+            tbl += '</table>';
+            blocks.push(tbl);
+            continue;
+          }
+          if (isQuoteLine(line)) {
+            const qLines = [];
+            while (idx < lines.length && isQuoteLine(lines[idx])) {
+              qLines.push(formatInline(lines[idx].replace(/^\s*>\s?/, "")));
+              idx++;
+            }
+            blocks.push('<blockquote class="chat-quote">' + qLines.join("<br />") + '</blockquote>');
+            continue;
+          }
+          if (isUlLine(line)) {
+            const items = [];
+            while (idx < lines.length && isUlLine(lines[idx])) {
+              const m = lines[idx].match(/^\s*[-*•]\s+(.*)$/);
+              items.push('<li>' + formatInline(m[1]) + '</li>');
+              idx++;
+            }
+            blocks.push('<ul>' + items.join("") + '</ul>');
+            continue;
+          }
+          if (isOlLine(line)) {
+            const firstMatch = lines[idx].match(/^\s*(\d+)[.)]\s+(.*)$/);
+            const startNum = Number(firstMatch[1]);
+            const items = [];
+            while (idx < lines.length && isOlLine(lines[idx])) {
+              const m = lines[idx].match(/^\s*(\d+)[.)]\s+(.*)$/);
+              items.push('<li>' + formatInline(m[2]) + '</li>');
+              idx++;
+            }
+            const startAttr = startNum > 1 ? ' start="' + startNum + '"' : "";
+            blocks.push('<ol' + startAttr + '>' + items.join("") + '</ol>');
+            continue;
+          }
+
+          const pLines = [];
+          while (
+            idx < lines.length &&
+            lines[idx].trim() &&
+            !isBlockTokenLine(lines[idx]) &&
+            !isHrLine(lines[idx]) &&
+            !isHeadingLine(lines[idx]) &&
+            !isUlLine(lines[idx]) &&
+            !isOlLine(lines[idx]) &&
+            !isQuoteLine(lines[idx]) &&
+            !(isTableRow(lines[idx]) && idx + 1 < lines.length && isTableSep(lines[idx + 1]))
+          ) {
+            pLines.push(formatInline(lines[idx]));
+            idx++;
+          }
+          if (pLines.length) {
+            blocks.push('<p>' + pLines.join("<br />") + '</p>');
+          }
+        }
+
+        return restoreTokens(blocks.join(""));
+      }
+
+      window.__onKatexReady = function () {
+        const wsLog = document.getElementById("wsChatLog");
+        if (wsLog && currentJourneyId && journeys[currentJourneyId]) {
+          const prevScroll = wsLog.scrollTop;
+          wsLog.innerHTML = journeys[currentJourneyId].chat.map(m =>
+            '<div class="chat-msg ' + m.role + '">' + (m.role === "model" ? renderTutorRichText(m.text) : escHtml(m.text)) + '</div>'
+          ).join("");
+          wsLog.scrollTop = prevScroll;
+        }
+        const voiceLogEl = document.getElementById("voiceChatLog");
+        if (voiceLogEl && typeof studioVoiceLog !== "undefined" && Array.isArray(studioVoiceLog)) {
+          const prevScroll = voiceLogEl.scrollTop;
+          voiceLogEl.innerHTML = studioVoiceLog.map(m =>
+            '<div class="chat-msg ' + m.role + '">' + (m.role === "model" ? renderTutorRichText(m.text) : escHtml(m.text)) + '</div>'
+          ).join("");
+          voiceLogEl.scrollTop = prevScroll;
+        }
+      };
+
       // Theme Toggle
       const htmlEl = document.documentElement;
       const themeBtn = document.getElementById("themeToggle");
@@ -1602,7 +2128,7 @@
         ).join("");
 
         const msgsHtml = j.chat.map(m =>
-          '<div class="chat-msg ' + m.role + '">' + escHtml(m.text) + '</div>'
+          '<div class="chat-msg ' + m.role + '">' + (m.role === "model" ? renderTutorRichText(m.text) : escHtml(m.text)) + '</div>'
         ).join("");
 
         container.innerHTML =
@@ -1693,7 +2219,7 @@
       async function callGeminiRaw(promptText, opts) {
         const apiKey = (opts && opts.apiKey) || localStorage.getItem(API_KEY_STORAGE);
         if (!apiKey) return { ok: false, error: "No API key configured." };
-        const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+        const models = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash"];
         let lastErr = "Request failed";
         for (const model of models) {
           try {
@@ -1735,7 +2261,7 @@
             role: m.role === "user" ? "user" : "model",
             parts: [{ text: m.text }]
           }));
-          const sys = "You are Sage Sol, an encouraging AI Tutor in Master AI. Subject/Journey: " + journey.title + ". Goal: " + journey.goal + ". Active Milestone: " + topic.title + " (" + topic.summary + "). Objectives: " + topic.objectives.join("; ") + ". Teaching Mode: " + modeObj.label + " — " + modeObj.desc + ". Keep explanations crisp, structured, and helpful.";
+          const sys = "You are Sage Sol, an encouraging AI Tutor in Master AI. Subject/Journey: " + journey.title + ". Goal: " + journey.goal + ". Active Milestone: " + topic.title + " (" + topic.summary + "). Objectives: " + topic.objectives.join("; ") + ". Teaching Mode: " + modeObj.label + " — " + modeObj.desc + ". Keep explanations crisp, structured, and helpful. Use clean Markdown (headings, **bold**, *italics*, bullet/numbered lists) and standard LaTeX ($...$ for inline math/symbols, $$...$$ for display equations) when helpful.";
           const res = await callGeminiRaw(question, { systemInstruction: sys, contents: history });
           if (res.ok) return "🦉 Sage Sol (" + modeObj.label + "):\n" + res.text;
           return "🦉 Sage Sol (" + modeObj.label + " — Offline Fallback):\n(Live Gemini note: " + res.error + ")\n\n• Core Idea: " + topic.summary + "\n• Focus Goal: " + (topic.objectives[0] || topic.summary) + "\n• Next Step: " + (topic.objectives[1] || "Run the Concept Check or 25Q Exam.");
@@ -3418,7 +3944,7 @@
         ).join("");
 
         const logHtml = studioVoiceLog.map(m =>
-          '<div class="chat-msg ' + m.role + '">' + escHtml(m.text) + '</div>'
+          '<div class="chat-msg ' + m.role + '">' + (m.role === "model" ? renderTutorRichText(m.text) : escHtml(m.text)) + '</div>'
         ).join("");
 
         container.innerHTML =
